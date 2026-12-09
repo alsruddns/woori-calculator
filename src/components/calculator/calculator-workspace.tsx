@@ -1,4 +1,3 @@
-import { ADS_ENABLED } from "@/lib/ads/enabled";
 import { CalculatorSidebar, type SidebarCalculator } from "@/components/calculator/calculator-sidebar";
 import { AdSlot } from "@/components/ads/AdSlot";
 import { publishedCalculatorPages } from "@/data/calculator-content";
@@ -14,7 +13,7 @@ type Props = {
 
 export function CalculatorWorkspace({ children, categories, categoryOrder, labels, localizedItems, basePath }: Props) {
   const items = localizedItems ?? publishedCalculatorPages.map(({ slug, name, category, keywords }) => ({ slug, name, category, keywords }));
-  const adsEnabled = ADS_ENABLED;
+  const adsEnabled = false;
   const columns = adsEnabled
     ? "lg:grid-cols-[16.25rem_minmax(0,1fr)]"
     : "lg:grid-cols-[16rem_minmax(0,1fr)]";
