@@ -1,3 +1,4 @@
+import { Advertising, AdvertisingLayout } from "@/components/advertising";
 import { CalculatorSidebar, type SidebarCalculator } from "@/components/calculator/calculator-sidebar";
 import { AdSlot } from "@/components/ads/AdSlot";
 import { publishedCalculatorPages } from "@/data/calculator-content";
@@ -24,10 +25,11 @@ export function CalculatorWorkspace({ children, categories, categoryOrder, label
     ? "sticky top-24 hidden min-w-0 self-start ad-right:block"
     : "hidden";
 
-  return <div className={`calculator-page-shell mx-auto grid w-full min-w-0 max-w-[120rem] grid-cols-1 items-start gap-4 px-4 py-5 sm:gap-7 sm:px-6 sm:py-8 lg:gap-7 lg:px-8 ${columns}`} data-ad-layout={adsEnabled ? "enabled" : "disabled"}>
+  const locale = basePath.split("/")[1];
+  return <AdvertisingLayout locale={locale}><div className={`calculator-page-shell mx-auto grid w-full min-w-0 max-w-[100rem] grid-cols-1 items-start gap-4 px-4 py-5 sm:gap-7 sm:px-6 sm:py-8 lg:gap-7 lg:px-8 ${columns}`} data-ad-layout={adsEnabled ? "enabled" : "disabled"}>
     {adsEnabled ? <div className={leftRailClass} aria-hidden="true"><AdSlot placement="left-rail" size="vertical" /></div> : null}
     <div className="min-w-0 self-start"><CalculatorSidebar calculators={items} categories={categories} categoryOrder={categoryOrder} labels={labels} basePath={basePath} /></div>
-    <div className="calculator-main min-w-0">{children}</div>
+    <div className="calculator-main min-w-0"><Advertising locale={locale} />{children}</div>
     {adsEnabled ? <div className={rightRailClass} aria-hidden="true"><AdSlot placement="right-rail" size="vertical" /></div> : null}
-  </div>;
+  </div></AdvertisingLayout>;
 }
