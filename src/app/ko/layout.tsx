@@ -3,7 +3,7 @@ import { siteConfig } from "@/constants/site-config";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { GoogleAnalytics } from "@/components/analytics/GoogleAnalytics";
-import { GoogleAdSense } from "@/components/ads/GoogleAdSense";
+import { Advertising } from "@/components/advertising";
 import "../globals.css";
 
 export const metadata: Metadata = {
@@ -37,9 +37,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <a className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:px-4 focus:py-2" href="#main-content">본문으로 건너뛰기</a>
         <SiteHeader />
       <main id="main-content" className="min-w-0 flex-1">{children}</main>
+        <Advertising locale="ko" format="320x50" />
         <SiteFooter />
         <GoogleAnalytics />
-        <GoogleAdSense />
       </body>
     </html>
   );
