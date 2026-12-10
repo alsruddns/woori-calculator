@@ -29,7 +29,7 @@ describe("Romanian locale publication", () => {
     const page = romanian.calculators["compound-interest"]!;
     const metadata = localizedMetadata("ro", "/calculators/compound-interest", page.title, page.description, page.keywords, supportedLocalesForCalculator("compound-interest"));
     expect(metadata.alternates?.canonical).toBe("https://www.woori.today/ro/calculators/compound-interest");
-    expect(metadata.alternates?.languages?.ro).toBe("https://www.woori.today/ro/calculators/compound-interest");
+    expect(metadata.alternates?.languages?.ro).toBeUndefined();
     expect(metadata.alternates?.languages?.["x-default"]).toBe("https://www.woori.today/ko/calculators/compound-interest");
   });
 });

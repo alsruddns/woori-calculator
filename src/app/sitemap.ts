@@ -2,18 +2,18 @@ import type { MetadataRoute } from "next";
 import { siteConfig } from "@/constants/site-config";
 import { getCalculatorPage } from "@/data/calculator-content";
 import { calculatorRegistry } from "@/data/calculators/registry";
-import { localePath, supportedLocales, supportedLocalesForCalculator } from "@/i18n/config";
+import { localePath, publishedLocales, publishedLocalesForCalculator } from "@/i18n/config";
 import { localizedLanguageAlternates } from "@/lib/i18n/seo";
 import type { CalculatorDefinition } from "@/types/calculator";
 
 export function createSitemapEntries(calculators: readonly CalculatorDefinition[] = calculatorRegistry): MetadataRoute.Sitemap {
-  const landingEntries: MetadataRoute.Sitemap = supportedLocales.map((locale) => {
+  const landingEntries: MetadataRoute.Sitemap = publishedLocales.map((locale) => {
     const path = "/calculators";
     return {
       url: `${siteConfig.url}${localePath(locale, path)}`,
       changeFrequency: "monthly" as const,
       priority: 0.6,
-      alternates: { languages: localizedLanguageAlternates(path, supportedLocales) },
+      alternates: { languages: localizedLanguageAlternates(path, publishedLocales) },
     };
   });
 
@@ -22,13 +22,13 @@ export function createSitemapEntries(calculators: readonly CalculatorDefinition[
     .flatMap(({ slug }) => {
       const path = `/calculators/${slug}`;
       const page = getCalculatorPage(slug);
-      const supportedLocales = supportedLocalesForCalculator(slug);
-      return supportedLocales.map((locale) => ({
+      const publicLocales = publishedLocalesForCalculator(slug);
+      return publicLocales.map((locale) => ({
         url: `${siteConfig.url}${localePath(locale, path)}`,
         ...(page ? { lastModified: new Date(`${page.updatedAt}T00:00:00.000Z`) } : {}),
         changeFrequency: "monthly" as const,
         priority: 0.7,
-        alternates: { languages: localizedLanguageAlternates(path, supportedLocales) },
+        alternates: { languages: localizedLanguageAlternates(path, publicLocales) },
       }));
     });
 

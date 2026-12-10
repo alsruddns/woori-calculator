@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { getDictionary } from "@/i18n/dictionaries";
 import { ratioCopy } from "@/i18n/dictionaries/ratio-copy";
-import { locales, localePath, supportedLocales } from "@/i18n/config";
+import { locales, localePath, publishedLocales } from "@/i18n/config";
 import { getCalculatorPage } from "@/data/calculator-content";
 import { localizedMetadata } from "@/lib/i18n/seo";
 import { createSitemapEntries } from "@/app/sitemap";
@@ -51,17 +51,19 @@ describe("ratio calculator localization and SEO", () => {
 
   it("publishes locale-first canonical, hreflang, sitemap and IndexNow URLs for new pages", () => {
     const urls = createSitemapEntries().map(({ url }) => url);
-    expect(urls).toHaveLength(170 * supportedLocales.length);
+    expect(urls).toHaveLength(170 * publishedLocales.length);
     expect(new Set(urls).size).toBe(urls.length);
     for (const slug of slugs.slice(1)) {
       expect(FULL_LOCALE_SLUGS.has(slug)).toBe(true);
       for (const locale of locales) {
         const route = localePath(locale, `/calculators/${slug}`);
-        expect(urls).toContain(`https://www.woori.today${route}`);
+        expect(urls.includes(`https://www.woori.today${route}`)).toBe(publishedLocales.includes(locale as typeof publishedLocales[number]));
         const page = getDictionary(locale).calculators[slug]!;
         const metadata = localizedMetadata(locale, `/calculators/${slug}`, page.title, page.description);
         expect(metadata.alternates?.canonical).toBe(`https://www.woori.today${route}`);
         expect(metadata.alternates?.languages).toHaveProperty("x-default", `https://www.woori.today/ko/calculators/${slug}`);
+        const languageTag = locale === "pt-br" ? "pt-BR" : locale === "zh-tw" ? "zh-TW" : locale;
+        expect(metadata.alternates?.languages?.[languageTag]).toBe(publishedLocales.includes(locale as typeof publishedLocales[number]) ? `https://www.woori.today${route}` : undefined);
       }
     }
     const invalidSitemapUrls = urls.filter((url) => url.includes("/calculator/") || !/^https:\/\/www\.woori\.today\/(?:ko|en|ja|zh|es|pt-br|de|fr|vi|id|th|zh-tw|it|nl|hi|ru|tr|pl|fil|bn|uk|ms|sv|cs|ro|el)\/calculators(?:\/[^/]+)?$/.test(url));

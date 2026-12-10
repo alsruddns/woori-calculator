@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { calculatorUrlsFromSitemap, calculatorUrlsFromSitemapUrl, createIndexNowPayload, FULL_LOCALE_SLUGS, submitIndexNow } from "./submit-indexnow.mjs";
 
-const locales = ["ko", "en", "ja", "zh", "es", "pt-br", "de", "fr", "vi", "id", "th", "zh-tw", "it", "nl", "hi", "ru", "tr", "pl", "fil", "bn", "uk", "ms", "sv", "cs", "ro", "el"];
-const hreflang = { "pt-br": "pt-BR", "zh-tw": "zh-TW" };
+const locales = ["ko", "en", "zh", "ja", "th"];
+const hreflang = {};
 const slugs = [...FULL_LOCALE_SLUGS].sort();
 const routes = locales.map((locale) => `https://www.woori.today/${locale}/calculators`);
 const details = (slug) => locales.map((locale) => `https://www.woori.today/${locale}/calculators/${slug}`);
@@ -30,20 +30,21 @@ describe("IndexNow URL preparation", () => {
     expect(() => calculatorUrlsFromSitemap(sitemap(baseline.filter((url) => !url.includes("/zh/calculators"))))).toThrow("missing calculator landing pages");
     expect(() => calculatorUrlsFromSitemap(sitemap(baseline.filter((url) => !url.endsWith("/zh/calculators/loan-interest"))))).toThrow("loan-interest: zh");
     const incomplete = ["https://www.woori.today/ko/calculators/median", "https://www.woori.today/en/calculators/median"];
-    expect(() => calculatorUrlsFromSitemap(sitemap([...baseline, ...incomplete]))).toThrow("- median: ja, zh, es, pt-br, de, fr, vi, id, th, zh-tw, it, nl, hi, ru, tr, pl, fil, bn, uk, ms, sv, cs, ro, el");
+    expect(() => calculatorUrlsFromSitemap(sitemap([...baseline, ...incomplete]))).toThrow("- median: zh, ja, th");
   });
 
-  it("includes all supported locale routes and BCP 47 hreflang mappings", () => {
+  it("includes only open locale routes and matching hreflang mappings", () => {
     for (const slug of ["fraction", "age", "median"]) {
       const urls = details(slug);
       const result = calculatorUrlsFromSitemap(sitemap([...baseline, ...urls]));
       expect(result).toHaveLength(baseline.length + locales.length);
-      expect(result).toContain(`https://www.woori.today/es/calculators/${slug}`);
+      expect(result).toContain(`https://www.woori.today/th/calculators/${slug}`);
+      expect(result.some((url) => url.includes("/es/"))).toBe(false);
       const xml = sitemap([...baseline, ...urls]);
-      expect(xml).toContain(`hreflang="pt-BR" href="https://www.woori.today/pt-br/calculators/${slug}"`);
-      expect(xml).toContain(`hreflang="zh-TW" href="https://www.woori.today/zh-tw/calculators/${slug}"`);
+      expect(xml).toContain(`hreflang="zh" href="https://www.woori.today/zh/calculators/${slug}"`);
+      expect(xml).toContain(`hreflang="ja" href="https://www.woori.today/ja/calculators/${slug}"`);
     }
-    const broken = sitemap([...baseline, ...details("age")]).replace('hreflang="pt-BR" href="https://www.woori.today/pt-br/calculators/age"', 'hreflang="pt-br" href="https://www.woori.today/pt-br/calculators/age"');
+    const broken = sitemap([...baseline, ...details("age")]).replace('hreflang="zh" href="https://www.woori.today/zh/calculators/age"', 'hreflang="zh-CN" href="https://www.woori.today/zh/calculators/age"');
     expect(() => calculatorUrlsFromSitemap(broken)).toThrow("Sitemap hreflang validation failed");
   });
 
@@ -67,7 +68,7 @@ describe("IndexNow URL preparation", () => {
     expect(await calculatorUrlsFromSitemapUrl({ fetchImpl })).toHaveLength(baseline.length);
     expect(fetchImpl).toHaveBeenCalledWith("https://www.woori.today/calculator-sitemap.xml");
     const staleFetch = vi.fn().mockResolvedValue({ ok: true, text: async () => sitemap([...routes, details("loan-interest")[0]]) });
-    await expect(calculatorUrlsFromSitemapUrl({ fetchImpl: staleFetch })).rejects.toThrow("- loan-interest: en, ja, zh");
+    await expect(calculatorUrlsFromSitemapUrl({ fetchImpl: staleFetch })).rejects.toThrow("- loan-interest: en, zh, ja, th");
   });
 
   it("builds a unique IndexNow payload using the existing key location", () => {
