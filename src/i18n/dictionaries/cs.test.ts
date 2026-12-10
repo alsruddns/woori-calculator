@@ -24,7 +24,7 @@ describe("Czech locale publication", () => {
     const page = getDictionary("cs").calculators["compound-interest"]!;
     const metadata = localizedMetadata("cs", "/calculators/compound-interest", page.title, page.description, page.keywords, supportedLocalesForCalculator("compound-interest"));
     expect(metadata.alternates?.canonical).toBe("https://www.woori.today/cs/calculators/compound-interest");
-    expect(metadata.alternates?.languages).toHaveProperty("cs", "https://www.woori.today/cs/calculators/compound-interest");
+    expect(metadata.alternates?.languages).not.toHaveProperty("cs");
   });
 
   it("clearly keeps the VAT calculator on its South Korean 10% basis", () => {

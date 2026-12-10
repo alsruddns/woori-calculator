@@ -7,21 +7,21 @@ import { PolicyReferences } from "@/components/calculator/policy-references";
 import { JsonLd } from "@/components/seo/json-ld";
 import { siteConfig } from "@/constants/site-config";
 import { getCalculatorPage } from "@/data/calculator-content";
-import { calculatorSupportsLocale, hasLocale, localeConfig, localePath, localizedCalculatorSlugs, dictionaryLocales, supportedLocalesForCalculator, type SupportedLocale } from "@/i18n/config";
+import { calculatorSupportsLocale, hasLocale, localeConfig, localePath, localizedCalculatorSlugs, publishedDictionaryLocales, publishedLocalesForCalculator, type SupportedLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { localizedMetadata } from "@/lib/i18n/seo";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
 const categoryFor = (slug: string) => getCalculatorPage(slug)?.category ?? "math";
 
-export function generateStaticParams() { return dictionaryLocales.flatMap((locale) => localizedCalculatorSlugs.filter((slug) => calculatorSupportsLocale(slug, locale)).map((slug) => ({ locale, slug }))); }
+export function generateStaticParams() { return publishedDictionaryLocales.flatMap((locale) => localizedCalculatorSlugs.filter((slug) => calculatorSupportsLocale(slug, locale)).map((slug) => ({ locale, slug }))); }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale: key, slug } = await params;
   if (!hasLocale(key) || key === "ko" || !calculatorSupportsLocale(slug, key)) return {};
   const page = getDictionary(key).calculators[slug as keyof ReturnType<typeof getDictionary>["calculators"]];
   if (!page) return {};
-  return localizedMetadata(key, `/calculators/${slug}`, page.title, page.description, page.keywords, supportedLocalesForCalculator(slug));
+  return localizedMetadata(key, `/calculators/${slug}`, page.title, page.description, page.keywords, publishedLocalesForCalculator(slug));
 }
 
 export default async function LocalizedCalculatorPage({ params }: Props) {

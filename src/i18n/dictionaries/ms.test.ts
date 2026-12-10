@@ -28,7 +28,7 @@ describe("published Malay dictionary", () => {
     const page = getDictionary("ms").calculators["compound-interest"]!;
     const metadata = localizedMetadata("ms", "/calculators/compound-interest", page.title, page.description, page.keywords, supportedLocalesForCalculator("compound-interest"));
     expect(metadata.alternates?.canonical).toBe("https://www.woori.today/ms/calculators/compound-interest");
-    expect(metadata.alternates?.languages?.ms).toBe("https://www.woori.today/ms/calculators/compound-interest");
+    expect(metadata.alternates?.languages?.ms).toBeUndefined();
     expect(metadata.alternates?.languages?.["x-default"]).toBe("https://www.woori.today/ko/calculators/compound-interest");
     expect(languageSwitchPath("/ko/calculators/compound-interest", "ms")).toBe("/ms/calculators/compound-interest");
   });

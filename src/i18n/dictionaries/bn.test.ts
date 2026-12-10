@@ -23,7 +23,8 @@ describe("Bengali calculator publication", () => {
     const page = getDictionary("bn").calculators["compound-interest"]!;
     const metadata = localizedMetadata("bn", "/calculators/compound-interest", page.title, page.description, page.keywords, supportedLocalesForCalculator("compound-interest"));
     expect(metadata.alternates?.canonical).toBe("https://www.woori.today/bn/calculators/compound-interest");
-    expect(metadata.alternates?.languages).toMatchObject({ bn: "https://www.woori.today/bn/calculators/compound-interest", "x-default": "https://www.woori.today/ko/calculators/compound-interest" });
+    expect(metadata.alternates?.languages).toMatchObject({ "x-default": "https://www.woori.today/ko/calculators/compound-interest" });
+    expect(metadata.alternates?.languages?.bn).toBeUndefined();
     expect(metadata.openGraph?.locale).toBe("bn_BD");
   });
 });

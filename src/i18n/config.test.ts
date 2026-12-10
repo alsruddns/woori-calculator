@@ -84,7 +84,7 @@ describe("locale routing and translated calculator catalog", () => {
     expect(russian.calculators["social-insurance"]?.resultNote).toContain("Южной Кореи");
     const vatMetadata = localizedMetadata("ru", "/calculators/vat", russian.calculators.vat!.title, russian.calculators.vat!.description, russian.calculators.vat!.keywords, supportedLocalesForCalculator("vat"));
     expect(vatMetadata.alternates?.canonical).toBe("https://www.woori.today/ru/calculators/vat");
-    expect(vatMetadata.alternates?.languages?.ru).toBe("https://www.woori.today/ru/calculators/vat");
+    expect(vatMetadata.alternates?.languages?.ru).toBeUndefined();
     expect(vatMetadata.alternates?.languages?.["x-default"]).toBe("https://www.woori.today/ko/calculators/vat");
     for (const value of [page.name, page.title, page.description, page.howTo, page.formula, page.example.question, page.example.answer, page.validation, page.resultNote]) {
       expect(value).toBeTruthy();
@@ -117,7 +117,7 @@ describe("locale routing and translated calculator catalog", () => {
       expect(supportedLocalesForCalculator(slug)).toContain("pl");
       const metadata = localizedMetadata("pl", "/calculators/" + slug, page.title, page.description, page.keywords, supportedLocalesForCalculator(slug));
       expect(metadata.alternates?.canonical).toBe("https://www.woori.today/pl/calculators/" + slug);
-      expect(metadata.alternates?.languages?.pl).toBe("https://www.woori.today/pl/calculators/" + slug);
+      expect(metadata.alternates?.languages?.pl).toBeUndefined();
     }
   });
 
@@ -150,7 +150,7 @@ describe("locale routing and translated calculator catalog", () => {
       expect(page.faqs.length).toBeGreaterThan(0);
       const metadata = localizedMetadata("tr", `/calculators/${slug}`, page.title, page.description, page.keywords, supportedLocalesForCalculator(slug));
       expect(metadata.alternates?.canonical).toBe(`https://www.woori.today/tr/calculators/${slug}`);
-      expect(metadata.alternates?.languages?.tr).toBe(`https://www.woori.today/tr/calculators/${slug}`);
+      expect(metadata.alternates?.languages?.tr).toBeUndefined();
     }
     expect(supportedLocalesForCalculator("bmi")).toEqual([...locales, "ru", "tr", "pl", "fil", "bn", "uk", "ms", "sv", "cs", "ro", "el"]);
     expect(supportedLocalesForCalculator("median")).toEqual([...locales, "ru", "tr", "pl", "fil", "bn", "uk", "ms", "sv", "cs", "ro", "el"]);
@@ -333,8 +333,8 @@ describe("locale routing and translated calculator catalog", () => {
       const content = getDictionary("pt-br").calculators[slug]!;
       const meta = localizedMetadata("pt-br", `/calculators/${slug}`, content.title, content.description, content.keywords, locales);
       expect(meta.alternates?.canonical).toBe(`https://www.woori.today/pt-br/calculators/${slug}`);
-      expect(meta.alternates?.languages?.["pt-BR"]).toBe(`https://www.woori.today/pt-br/calculators/${slug}`);
-      expect(meta.alternates?.languages?.["zh-TW"]).toBe(`https://www.woori.today/zh-tw/calculators/${slug}`);
+      expect(meta.alternates?.languages?.["pt-BR"]).toBeUndefined();
+      expect(meta.alternates?.languages?.["zh-TW"]).toBeUndefined();
       expect(meta.alternates?.languages?.["x-default"]).toBe(`https://www.woori.today/ko/calculators/${slug}`);
     }
   });
@@ -345,9 +345,11 @@ describe("locale routing and translated calculator catalog", () => {
       const metadata = localizedMetadata(locale, `/calculators/${slug}`, content.title, content.description, content.keywords, locales);
       expect(metadata.alternates?.canonical).toBe(`https://www.woori.today${localePath(locale, `/calculators/${slug}`)}`);
       const languages = metadata.alternates?.languages as Record<string, string>;
-      expect(Object.keys(languages)).toHaveLength(16);
-      expect(languages["pt-BR"]).toBe(`https://www.woori.today/pt-br/calculators/${slug}`);
-      expect(languages["zh-TW"]).toBe(`https://www.woori.today/zh-tw/calculators/${slug}`);
+      expect(Object.keys(languages)).toHaveLength(6);
+      expect(languages.en).toBe(`https://www.woori.today/en/calculators/${slug}`);
+      expect(languages.zh).toBe(`https://www.woori.today/zh/calculators/${slug}`);
+      expect(languages.ja).toBe(`https://www.woori.today/ja/calculators/${slug}`);
+      expect(languages.th).toBe(`https://www.woori.today/th/calculators/${slug}`);
       expect(languages["x-default"]).toBe(`https://www.woori.today/ko/calculators/${slug}`);
     }
   });

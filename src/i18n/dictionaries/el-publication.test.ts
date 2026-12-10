@@ -30,7 +30,7 @@ describe("Greek locale publication", () => {
     const page = greek.calculators["compound-interest"]!;
     const metadata = localizedMetadata("el", "/calculators/compound-interest", page.title, page.description, page.keywords, supportedLocalesForCalculator("compound-interest"));
     expect(metadata.alternates?.canonical).toBe("https://www.woori.today/el/calculators/compound-interest");
-    expect(metadata.alternates?.languages?.el).toBe("https://www.woori.today/el/calculators/compound-interest");
+    expect(metadata.alternates?.languages?.el).toBeUndefined();
     expect(metadata.alternates?.languages?.["x-default"]).toBe("https://www.woori.today/ko/calculators/compound-interest");
     expect(localePath("el", "/calculators/compound-interest")).toBe("/el/calculators/compound-interest");
   });

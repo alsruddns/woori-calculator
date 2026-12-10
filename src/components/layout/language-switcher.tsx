@@ -1,9 +1,9 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { languageSwitchPath, localeConfig, supportedLocales, type SupportedLocale } from "@/i18n/config";
+import { languageSwitchPath, localeConfig, publishedLocales, type SupportedLocale } from "@/i18n/config";
 
-const choices: { locale: SupportedLocale; label: string }[] = supportedLocales.map((locale) => ({ locale, label: localeConfig[locale].nativeName }));
+const choices: { locale: SupportedLocale; label: string }[] = publishedLocales.map((locale) => ({ locale, label: localeConfig[locale].nativeName }));
 
 export function LanguageSwitcher({ locale, label }: { locale: SupportedLocale; label: string }) {
   const pathname = usePathname();
