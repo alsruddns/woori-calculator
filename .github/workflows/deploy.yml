@@ -201,7 +201,7 @@ jobs:
             fi
           }
 
-          locales="ko en ja zh es pt-br de fr vi id th zh-tw it nl hi ru tr pl fil bn uk ms sv cs ro el"
+          locales="ko en zh ja th"
           for locale in $locales; do
             expected_html_lang="$locale"
             expected_hreflang="$locale"
@@ -211,32 +211,19 @@ jobs:
               en) expected_html_lang="en-US" ;;
               ja) expected_html_lang="ja-JP" ;;
               zh) expected_html_lang="zh-CN" ;;
-              es) expected_html_lang="es-ES" ;;
-              pt-br) expected_html_lang="pt-BR"; expected_hreflang="pt-BR" ;;
-              de) expected_html_lang="de-DE" ;;
-              fr) expected_html_lang="fr-FR" ;;
-              vi) expected_html_lang="vi-VN" ;;
-              id) expected_html_lang="id-ID" ;;
               th) expected_html_lang="th-TH" ;;
-              zh-tw) expected_html_lang="zh-TW"; expected_hreflang="zh-TW" ;;
-              it) expected_html_lang="it-IT" ;;
-              nl) expected_html_lang="nl-NL" ;;
-              hi) expected_html_lang="hi-IN" ;;
-              ru) expected_html_lang="ru-RU" ;;
-              tr) expected_html_lang="tr-TR" ;;
-              pl) expected_html_lang="pl-PL" ;;
-              fil) expected_html_lang="fil-PH" ;;
-              bn) expected_html_lang="bn-BD" ;;
-              uk) expected_html_lang="uk-UA" ;;
-              ms) expected_html_lang="ms-MY" ;;
-              sv) expected_html_lang="sv-SE" ;;
-              cs) expected_html_lang="cs-CZ" ;;
-              ro) expected_html_lang="ro-RO" ;;
-              el) expected_html_lang="el-GR" ;;
             esac
             check_page "$locale" "/${locale}/calculators" "$expected_html_lang" "$expected_hreflang"
             check_page "$locale" "/${locale}/calculators/percentage" "$expected_html_lang" "$expected_hreflang"
             echo "${locale}: listing and percentage detail verified."
+          done
+
+          for locale in es pt-br de fr vi id zh-tw it nl hi ru tr pl fil bn uk ms sv cs ro el; do
+            status="$(curl --location --silent --show-error --output /dev/null --write-out '%{http_code}' --max-time 20 "${origin}/${locale}/calculators" || true)"
+            if [ "$status" != "404" ]; then
+              echo "Closed Calculator locale /${locale} must return HTTP 404, got ${status:-no response}." >&2
+              exit 1
+            fi
           done
 
           for path in /ko /ko/tools /ko/docs /ko/quiz; do
@@ -258,7 +245,7 @@ jobs:
           node scripts/submit-indexnow.mjs
           node --input-type=module -e '
             import { calculatorUrlsFromSitemapUrl } from "./scripts/submit-indexnow.mjs";
-            const locales = "ko en ja zh es pt-br de fr vi id th zh-tw it nl hi ru tr pl fil bn uk ms sv cs ro el".split(" ");
+            const locales = "ko en zh ja th".split(" ");
             const urls = await calculatorUrlsFromSitemapUrl();
             const expectedTotal = locales.length * 170;
             if (urls.length !== expectedTotal) throw new Error(`Expected ${expectedTotal} calculator URLs, received ${urls.length}`);
@@ -269,7 +256,7 @@ jobs:
             }
             console.log(`Sitemap count passed: ${locales.length} landing pages and 169 details per locale (${urls.length} URLs).`);
           '
-          echo "Verified 26 localized listings and detail pages, canonical/hreflang metadata, and the complete calculator sitemap."
+          echo "Verified five open localized listings and detail pages, closed-locale 404s, canonical/hreflang metadata, and the complete calculator sitemap."
 
       - name: Remove previous Calculator image after successful verification
         if: ${{ steps.verify.outcome == 'success' }}
