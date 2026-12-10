@@ -26,7 +26,7 @@ export function CalculatorWorkspace({ children, categories, categoryOrder, label
     : "hidden";
 
   const locale = basePath.split("/")[1];
-  return <AdvertisingLayout locale={locale}><div className={`calculator-page-shell mx-auto grid w-full min-w-0 max-w-[100rem] grid-cols-1 items-start gap-4 px-4 py-5 sm:gap-7 sm:px-6 sm:py-8 lg:gap-7 lg:px-8 ${columns}`} data-ad-layout={adsEnabled ? "enabled" : "disabled"}>
+  return <AdvertisingLayout locale={locale}><div className={`woori-service-workspace calculator-page-shell mx-auto grid w-full min-w-0 max-w-[100rem] grid-cols-1 items-start gap-4 px-4 py-5 sm:gap-7 sm:px-6 sm:py-8 lg:gap-7 lg:px-8 ${columns}`} data-ad-layout={adsEnabled ? "enabled" : "disabled"}>
     {adsEnabled ? <div className={leftRailClass} aria-hidden="true"><AdSlot placement="left-rail" size="vertical" /></div> : null}
     <div className="min-w-0 self-start"><CalculatorSidebar calculators={items} categories={categories} categoryOrder={categoryOrder} labels={labels} basePath={basePath} /></div>
     <div className="calculator-main min-w-0"><Advertising locale={locale} />{children}</div>
